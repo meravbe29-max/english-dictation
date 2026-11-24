@@ -647,7 +647,9 @@ textarea[readonly] { min-height: 140px; }
         if (!parseList(text).items.length) throw new Error('empty');
         fromSite = true;
         var ta = $('words');
-        ta.value = text; ta.readOnly = true;
+        // Comment lines (starting with #) are notes for the person editing words.txt, so they are not shown here.
+        ta.value = text.split(/\r?\n/).filter(function (l) { return l.trim() && l.trim().charAt(0) !== '#'; }).join('\n');
+        ta.readOnly = true;
         $('formatHint').hidden = true;
         $('siteNote').hidden = false;
         refreshSetup(); persist();
