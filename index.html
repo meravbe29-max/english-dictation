@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>הכתבות באנגלית</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one centred column, one task per screen. The big speaker button is the hero of the practice screen. */
+:root {
+  --bg: #F2F5FA;
+  --surface: #FFFFFF;
+  --ink: #16233A;
+  --muted: #5B6980;
+  --line: #D6DEEB;
+  --accent: #2457E6;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #E3EBFF;
+  --good: #0F7B4E;
+  --good-soft: #DDF4E8;
+  --bad: #B3261E;
+  --bad-soft: #FCE5E3;
+  --font: 'Rubik', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F1726; --surface: #18233A; --ink: #E9EEF8; --muted: #9AA8C2; --line: #2B3955;
+    --accent: #7EA2FF; --accent-ink: #0B1530; --accent-soft: #22345E;
+    --good: #5FD39A; --good-soft: #12382A; --bad: #FF8F86; --bad-soft: #40201F;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F1726; --surface: #18233A; --ink: #E9EEF8; --muted: #9AA8C2; --line: #2B3955;
+  --accent: #7EA2FF; --accent-ink: #0B1530; --accent-soft: #22345E;
+  --good: #5FD39A; --good-soft: #12382A; --bad: #FF8F86; --bad-soft: #40201F;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 17px;
+  line-height: 1.55;
+  direction: rtl;
+  padding-block: 24px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+section { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+h1 { font-size: 2rem; line-height: 1.2; margin: 0; font-weight: 700; text-wrap: balance; }
+h2 { font-size: 1.15rem; margin: 0; font-weight: 600; }
+p { margin: 0; }
+.lead { color: var(--muted); }
+.hint { color: var(--muted); font-size: 0.9rem; min-height: 1.4em; }
+.hint.warn { color: var(--bad); }
+label { font-weight: 500; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  display: flex; flex-direction: column; gap: 10px;
+  min-width: 0;
+}
+
+textarea, input[type="text"], select {
+  font: inherit;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  width: 100%;
+}
+textarea { resize: vertical; min-height: 200px; line-height: 1.8; text-align: left; }
+input[type="text"] { font-size: 1.5rem; text-align: center; padding: 14px; }
+input[type="text"][readonly] { opacity: 0.75; }
+:is(textarea, input, select, button, summary):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+button { font: inherit; cursor: pointer; }
+.primary, .ghost, .mode {
+  min-height: 48px;
+  border-radius: 12px;
+  border: 1.5px solid transparent;
+  padding: 10px 18px;
+  font-weight: 600;
+}
+.primary { background: var(--accent); color: var(--accent-ink); }
+.primary:hover { filter: brightness(1.07); }
+.ghost { background: transparent; color: var(--accent); border-color: var(--line); }
+.ghost:hover { background: var(--accent-soft); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.modes { display: grid; gap: 12px; }
+.mode {
+  display: flex; align-items: center; gap: 16px;
+  text-align: start;
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+  padding: 16px 18px;
+}
+.mode:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+.mode svg { flex: none; width: 40px; height: 40px; color: var(--accent); }
+.mode strong { display: block; font-size: 1.1rem; }
+.mode span { display: block; color: var(--muted); font-weight: 400; font-size: 0.92rem; }
+
+details.opts summary { cursor: pointer; font-weight: 600; min-height: 32px; }
+.opts-body { display: grid; gap: 14px; padding-top: 12px; }
+.check { display: flex; align-items: flex-start; gap: 10px; font-weight: 400; }
+.check input { width: 22px; height: 22px; margin: 2px 0 0; flex: none; accent-color: var(--accent); }
+.field { display: grid; gap: 6px; }
+.field-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.field-row > * { flex: 1 1 140px; min-width: 0; }
+
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.topbar .ghost { min-height: 40px; padding: 6px 14px; }
+.count { color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; }
+#barFill { height: 100%; width: 0; background: var(--accent); border-radius: 99px; transition: width 0.3s ease; }
+
+.stage { align-items: center; text-align: center; gap: 14px; padding: 24px 18px; }
+.mode-label { color: var(--muted); font-size: 0.9rem; }
+.speaker {
+  position: relative;
+  width: 116px; height: 116px;
+  border-radius: 50%;
+  border: none;
+  background: var(--accent);
+  color: var(--accent-ink);
+  display: grid; place-items: center;
+  margin: 8px 0;
+}
+.speaker svg { width: 52px; height: 52px; position: relative; z-index: 1; }
+.speaker .ring {
+  position: absolute; inset: 0;
+  border-radius: 50%;
+  border: 3px solid var(--accent);
+  opacity: 0;
+}
+.speaker.speaking .ring { animation: pulse 1.1s ease-out infinite; }
+.speaker.speaking .ring + .ring { animation-delay: 0.55s; }
+@keyframes pulse { from { transform: scale(1); opacity: 0.7; } to { transform: scale(1.5); opacity: 0; } }
+textarea[readonly] { min-height: 140px; }
+.row2 { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.shown { font-size: 1.6rem; font-weight: 600; direction: ltr; }
+#answerForm { width: 100%; display: grid; gap: 12px; text-align: start; }
+#answerForm label { text-align: center; }
+.row { display: flex; gap: 10px; }
+.row > button { flex: 1 1 0; }
+
+.feedback { width: 100%; border-radius: 14px; padding: 16px; display: grid; gap: 6px; text-align: center; border: 1.5px solid; }
+.feedback.good { background: var(--good-soft); border-color: var(--good); color: var(--ink); }
+.feedback.bad { background: var(--bad-soft); border-color: var(--bad); color: var(--ink); }
+.feedback.info { background: var(--accent-soft); border-color: var(--accent); }
+.fb-title { font-weight: 700; font-size: 1.15rem; }
+.good .fb-title { color: var(--good); }
+.bad .fb-title { color: var(--bad); }
+.fb-word { font-size: 1.8rem; font-weight: 600; direction: ltr; unicode-bidi: isolate; letter-spacing: 0.02em; }
+.fb-he { font-size: 1.3rem; }
+.diff { display: grid; gap: 4px; direction: ltr; font-size: 1.5rem; font-weight: 500; letter-spacing: 0.08em; margin-top: 6px; }
+.diff small { display: block; direction: rtl; font-size: 0.8rem; letter-spacing: 0; color: var(--muted); font-weight: 400; }
+.ch.miss { background: var(--accent); color: var(--accent-ink); border-radius: 4px; padding: 0 3px; }
+.ch.extra { color: var(--bad); text-decoration: line-through; text-decoration-thickness: 2px; }
+.tip {
+  margin-top: 8px; padding: 12px 14px;
+  background: var(--surface); border: 1.5px dashed var(--line); border-radius: 12px;
+  text-align: start; display: grid; gap: 6px; font-size: 0.97rem;
+}
+.tip strong { color: var(--accent); }
+.miss-list .tl { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
+
+.score { text-align: center; display: grid; gap: 4px; padding: 8px 0; }
+.score .big { font-size: 3.4rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.score p { color: var(--muted); }
+.miss-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.miss-list li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: var(--bg); border-radius: 12px; }
+.miss-list .w { flex: 1; min-width: 0; display: grid; }
+.miss-list .en { direction: ltr; text-align: start; font-weight: 600; unicode-bidi: isolate; }
+.miss-list .he { color: var(--muted); font-size: 0.92rem; }
+.miss-list button { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--surface); color: var(--accent); display: grid; place-items: center; flex: none; }
+.miss-list button svg { width: 22px; height: 22px; }
+.actions { display: grid; gap: 10px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .speaker.speaking .ring { animation: none; opacity: 0.5; }
+  #barFill { transition: none; }
+}
+</style>
+
+</head>
+<body>
+<div class="wrap" id="app" dir="rtl" lang="he">
+
+  <!-- Screen 1: word list and mode choice -->
+  <section id="v-setup">
+    <h1>הכתבות באנגלית</h1>
+    <p class="lead">בוחרים תרגול: שומעים מילה באנגלית וכותבים את המשמעות בעברית, או שומעים וכותבים את המילה באנגלית.</p>
+
+    <p id="noSpeech" class="hint warn" hidden>הדפדפן הזה לא תומך בהקראה בקול. אפשר לנסות ב-Chrome או ב-Safari.</p>
+
+    <div class="card">
+      <label for="words">רשימת המילים</label>
+      <p class="hint" id="formatHint">שורה לכל מילה: המילה באנגלית, מקף והמשמעות בעברית. אם יש כמה משמעויות מקבלים כל אחת מהן, מפרידים ביניהן בקו נטוי (/).</p>
+      <textarea id="words" dir="ltr" rows="9" spellcheck="false" autocapitalize="off"></textarea>
+      <p id="parseInfo" class="hint" aria-live="polite"></p>
+      <p id="exampleNote" class="hint" hidden>זו רשימת דוגמה. מוחקים אותה ומדביקים את המילים של השבוע.</p>
+      <p id="siteNote" class="hint" hidden>הרשימה נטענה מהאתר, והיא מתעדכנת מדי שבוע.</p>
+    </div>
+
+    <h2>בחרו תרגול</h2>
+    <div class="modes">
+      <button type="button" class="mode" id="startMeaning">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 19v10h8l11 9V10L14 19z"/><path d="M33 17a10 10 0 0 1 0 14M38 12a17 17 0 0 1 0 24"/></svg>
+        <div><strong>שומעים ומתרגמים</strong><span>שומעים מילה באנגלית וכותבים את המשמעות בעברית</span></div>
+      </button>
+      <button type="button" class="mode" id="startSpell">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 40l2-9L32 9l7 7-22 22z"/><path d="M28 13l7 7"/></svg>
+        <div><strong>שומעים וכותבים באנגלית</strong><span>שומעים מילה וכותבים איך היא נכתבת</span></div>
+      </button>
+    </div>
+
+    <details class="card opts">
+      <summary>הגדרות קול וסדר</summary>
+      <div class="opts-body">
+        <label class="check"><input type="checkbox" id="optShuffle"> לערבב את סדר המילים</label>
+        <label class="check"><input type="checkbox" id="optShow"> בתרגול המשמעות, להציג את המילה גם כתובה</label>
+        <div class="field-row">
+          <div class="field">
+            <label for="voiceSel">קול</label>
+            <select id="voiceSel"></select>
+          </div>
+          <div class="field">
+            <label for="speedSel">מהירות הקראה</label>
+            <select id="speedSel">
+              <option value="0.9">רגילה</option>
+              <option value="0.7">איטית</option>
+            </select>
+          </div>
+        </div>
+        <p class="hint">אם הקול מתכתי, כדאי לנסות קול אחר מהרשימה (הקולות המומלצים בראש הרשימה). ב-<bdi>Edge</bdi> יש קולות <bdi>Natural</bdi>, ב-<bdi>Chrome</bdi> יש <bdi>Google US English</bdi>, ובאייפון אפשר להוריד קול <bdi>Enhanced</bdi> דרך הגדרות ← נגישות ← תוכן מדובר ← קולות. אפשר גם לבחור הקראה איטית.</p>
+        <button type="button" class="ghost" id="testVoice">בדיקת קול</button>
+      </div>
+    </details>
+  </section>
+
+  <!-- Screen 2: practice -->
+  <section id="v-practice" hidden>
+    <div class="topbar">
+      <button type="button" class="ghost" id="back">סיום</button>
+      <div class="count" id="count"></div>
+    </div>
+    <div class="bar" aria-hidden="true"><div id="barFill"></div></div>
+
+    <div class="card stage">
+      <p class="mode-label" id="modeLabel"></p>
+      <button type="button" class="speaker" id="speakBtn" aria-label="השמעת המילה">
+        <span class="ring"></span><span class="ring"></span>
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 19v10h8l11 9V10L14 19z"/><path d="M33 17a10 10 0 0 1 0 14M38 12a17 17 0 0 1 0 24"/></svg>
+      </button>
+      <div class="row2">
+        <button type="button" class="ghost" id="slowBtn">השמעה לאט</button>
+        <button type="button" class="ghost" id="voiceBtn" hidden>קול אחר</button>
+      </div>
+      <p class="hint" id="voiceName"></p>
+      <p class="shown" id="shownWord" hidden></p>
+
+      <form id="answerForm" autocomplete="off">
+        <label for="answer" id="prompt"></label>
+        <input type="text" id="answer" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done">
+        <div class="row">
+          <button type="submit" class="primary" id="checkBtn">בדיקה</button>
+          <button type="button" class="ghost" id="skipBtn">לא יודעת</button>
+        </div>
+      </form>
+
+      <div class="feedback" id="feedback" role="status" aria-live="polite" hidden></div>
+    </div>
+  </section>
+
+  <!-- Screen 3: results -->
+  <section id="v-results" hidden>
+    <div class="card">
+      <div class="score">
+        <div class="big" id="scoreBig"></div>
+        <h2 id="scoreMsg"></h2>
+        <p id="scoreSub"></p>
+      </div>
+    </div>
+    <div class="card" id="missCard" hidden>
+      <h2>מילים לחזור עליהן</h2>
+      <ul class="miss-list" id="missList"></ul>
+    </div>
+    <div class="actions">
+      <button type="button" class="primary" id="retryMiss">תרגול הטעויות</button>
+      <button type="button" class="ghost" id="again">שוב את כל הרשימה</button>
+      <button type="button" class="ghost" id="toSetup">חזרה לרשימת המילים</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var KEY = 'english-dictation-v1';
+  var SAMPLE = [
+    'apple - תפוח', 'school - בית ספר', 'friend - חבר / חברה', 'water - מים',
+    'family - משפחה', 'because - כי / בגלל', 'beautiful - יפה', 'different - שונה'
+  ].join('\n');
+
+  var SPEAKER_SVG = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 19v10h8l11 9V10L14 19z"/><path d="M33 17a10 10 0 0 1 0 14M38 12a17 17 0 0 1 0 24"/></svg>';
+
+  /* ---------- saved settings (per device, light convenience only) ---------- */
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { saved = {}; }
+  function persist() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({
+        text: $('words').value,
+        shuffle: $('optShuffle').checked,
+        showWord: $('optShow').checked,
+        voiceChosen: voiceChosen,
+        voice: voiceChosen ? $('voiceSel').value : '',
+        speed: $('speedSel').value
+      }));
+    } catch (e) {}
+  }
+
+  $('words').value = typeof saved.text === 'string' ? saved.text : SAMPLE;
+  $('optShuffle').checked = saved.shuffle !== false;
+  $('optShow').checked = !!saved.showWord;
+  if (saved.speed) $('speedSel').value = saved.speed;
+
+  /* ---------- speech ---------- */
+  var synth = window.speechSynthesis || null;
+  var voices = [];
+  var curUtter = null;
+  var voiceChosen = !!saved.voiceChosen;
+  if (!synth) $('noSpeech').hidden = false;
+
+  // Rank installed English voices so the more natural ones come first.
+  function voiceScore(v) {
+    var n = v.name || '', s = 0;
+    if (/natural|neural|premium|enhanced/i.test(n)) s += 5;
+    if (/siri/i.test(n)) s += 4;
+    if (/google/i.test(n)) s += 3;
+    if (/online/i.test(n)) s += 2;
+    if (/samantha|karen|daniel|moira|serena|aria|jenny|libby|sonia/i.test(n)) s += 2;
+    if (/compact|espeak/i.test(n)) s -= 4;
+    if (/^(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph|kathy)\b/i.test(n)) s -= 10;
+    if (/^en[-_]US/i.test(v.lang)) s += 1;
+    return s;
+  }
+
+  function loadVoices() {
+    if (!synth) return;
+    voices = synth.getVoices().filter(function (v) { return /^en/i.test(v.lang); });
+    voices.sort(function (a, b) { return voiceScore(b) - voiceScore(a); });
+    var sel = $('voiceSel');
+    var keep = voiceChosen ? (sel.value || saved.voice || '') : '';
+    sel.textContent = '';
+    if (!voices.length) {
+      var o = document.createElement('option');
+      o.value = ''; o.textContent = 'ברירת המחדל של המכשיר';
+      sel.appendChild(o);
+      return;
+    }
+    voices.forEach(function (v) {
+      var o = document.createElement('option');
+      o.value = v.voiceURI;
+      o.textContent = v.name + ' (' + v.lang.replace('_', '-') + ')' + (voiceScore(v) >= 4 ? ' – מומלץ' : '');
+      sel.appendChild(o);
+    });
+    var pick = voices.filter(function (v) { return v.voiceURI === keep; })[0] || voices[0];
+    sel.value = pick.voiceURI;
+    $('voiceBtn').hidden = voices.length < 2;
+    updateVoiceName();
+  }
+
+  function updateVoiceName() {
+    var v = currentVoice();
+    $('voiceName').textContent = v ? 'קול נוכחי: ' + L(v.name) : '';
+  }
+
+  // Practice screen: jump to the next voice in the ranked list and replay the word.
+  function cycleVoice() {
+    if (voices.length < 2) return;
+    var sel = $('voiceSel');
+    var i = voices.findIndex(function (v) { return v.voiceURI === sel.value; });
+    sel.value = voices[(i + 1) % voices.length].voiceURI;
+    voiceChosen = true;
+    persist();
+    updateVoiceName();
+    speak(S.queue[S.i].en);
+    if (!S.answered) $('answer').focus();
+  }
+  if (synth) {
+    loadVoices();
+    if ('onvoiceschanged' in synth) synth.onvoiceschanged = loadVoices;
+  }
+
+  function currentVoice() {
+    var id = $('voiceSel').value;
+    return voices.filter(function (v) { return v.voiceURI === id; })[0] || null;
+  }
+  function setSpeaking(on) { $('speakBtn').classList.toggle('speaking', on); }
+
+  function speak(text, rate) {
+    if (!synth) return;
+    try { synth.cancel(); } catch (e) {}
+    var u = new SpeechSynthesisUtterance(text);
+    var v = currentVoice();
+    if (v) { u.voice = v; u.lang = v.lang.replace('_', '-'); } else { u.lang = 'en-US'; }
+    u.rate = rate || parseFloat($('speedSel').value) || 0.9;
+    u.onstart = function () { if (curUtter === u) setSpeaking(true); };
+    u.onend = u.onerror = function () { if (curUtter === u) setSpeaking(false); };
+    curUtter = u;
+    setTimeout(function () { try { synth.speak(u); } catch (e) {} }, 40);
+  }
+
+  /* ---------- parsing the word list ---------- */
+  var HE = /[֐-׿]/, LAT = /[A-Za-z]/;
+  var EDGE = /^[\s\-–—=:,|\t]+|[\s\-–—=:,|\t]+$/g;
+
+  function parseList(text) {
+    var items = [], problems = [];
+    text.split(/\r?\n/).forEach(function (raw, i) {
+      var line = raw.trim();
+      if (!line || line.charAt(0) === '#') return;
+      var h = line.search(HE), l = line.search(LAT);
+      if (h < 0 || l < 0) { problems.push(i + 1); return; }
+      var en, he;
+      if (l < h) { en = line.slice(0, h); he = line.slice(h); }
+      else { he = line.slice(0, l); en = line.slice(l); }
+      en = en.replace(EDGE, '').replace(/\s+/g, ' ');
+      he = he.replace(EDGE, '');
+      var alts = he.split(/[\/|;,،]/).map(function (s) { return s.trim(); }).filter(Boolean);
+      if (!en || !alts.length) { problems.push(i + 1); return; }
+      items.push({ en: en, alts: alts, he: alts.join(' / ') });
+    });
+    return { items: items, problems: problems };
+  }
+
+  function normHe(s) {
+    return s.normalize('NFC')
+      .replace(/־/g, ' ')
+      .replace(/[֑-ׇ]/g, '')
+      .replace(/[׳״'"“”‘’`.,!?;:()\-]/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+  }
+  function normEn(s) {
+    return s.normalize('NFC').toLowerCase()
+      .replace(/[‘’`´]/g, "'")
+      .replace(/\s+/g, ' ').trim();
+  }
+  function isCorrect(item, given, mode) {
+    if (mode === 'spell') return normEn(given) === normEn(item.en);
+    var g = normHe(given);
+    return item.alts.some(function (a) { return normHe(a) === g; });
+  }
+
+  function diffMarks(a, b) {
+    var A = Array.from(a), B = Array.from(b), n = A.length, m = B.length, i, j;
+    var dp = [];
+    for (i = 0; i <= n; i++) dp.push(new Array(m + 1).fill(0));
+    for (i = 1; i <= n; i++) for (j = 1; j <= m; j++) {
+      dp[i][j] = A[i - 1] === B[j - 1] ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
+    }
+    var okA = new Array(n).fill(false), okB = new Array(m).fill(false);
+    i = n; j = m;
+    while (i > 0 && j > 0) {
+      if (A[i - 1] === B[j - 1]) { okA[i - 1] = okB[j - 1] = true; i--; j--; }
+      else if (dp[i - 1][j] >= dp[i][j - 1]) i--; else j--;
+    }
+    return { A: A, B: B, okA: okA, okB: okB };
+  }
+
+  /* ---------- spelling tips for Hebrew speakers ---------- */
+  // Latin text inside Hebrew sentences is wrapped in bidi isolates so punctuation lands in the right place.
+  function L(s) { return '⁦' + s + '⁩'; }
+
+  var MNEM = {
+    because: 'משפט לזכירה: ' + L('Big Elephants Can Always Understand Small Elephants'),
+    friend: 'בתוך ' + L('friend') + ' מסתתרת המילה ' + L('end') + ' (סוף). חבר טוב נשאר עד הסוף',
+    people: 'משפט לזכירה: ' + L('People Eat Orange Peels Like Elephants'),
+    school: 'הצליל ' + L('k') + ' במילה ' + L('school') + ' נכתב ' + L('ch') + ', ובאמצע יש שתי ' + L('o') + '. כך גם ב-' + L('chemistry'),
+    different: L('dif-fer-ent') + ': שלוש הברות, ושתי ' + L('f') + ' באמצע',
+    beautiful: L('beau-ti-ful') + ': שלוש הברות. הסיומת ' + L('ful') + ' (מלא) נכתבת עם ' + L('l') + ' אחת',
+    family: L('fam-i-ly') + ': שלוש הברות, ולכן יש ' + L('i') + ' באמצע',
+    island: 'בתוך ' + L('island') + ' יש את המילה ' + L('land') + ' (יבשה). האות ' + L('s') + ' לא נשמעת',
+    answer: 'האות ' + L('w') + ' ב-' + L('answer') + ' לא נשמעת. אפשר להגיד בראש ' + L('an-swer') + ' כדי לזכור אותה',
+    wednesday: 'אומרים בערך ' + L('wenz-day') + ', אבל כותבים ' + L('Wed-nes-day') + '. אפשר להגיד בראש את שלוש ההברות כדי לזכור',
+    february: 'קל לשכוח את ה-' + L('r') + ' הראשונה. אפשר להגיד בראש ' + L('Feb-ru-ar-y') + ' בארבע הברות',
+    library: 'שימו לב לשתי ה-' + L('r') + ': ' + L('li-brar-y'),
+    their: 'בתוך ' + L('their') + ' מסתתרת המילה ' + L('heir') + ' (יורש). ' + L('their') + ' אומרת "שלהם", כלומר שייך למישהו'
+  };
+  MNEM.here = MNEM.there = MNEM.where =
+    'המילים ' + L('here') + ' (כאן), ' + L('there') + ' (שם) ו-' + L('where') + ' (איפה) מסתיימות כולן ב-' + L('ere') + ' ומתארות מקום';
+
+  var PATTERNS = [
+    { re: /^kn/, tip: function () { return 'ב-' + L('kn') + ' בתחילת מילה האות ' + L('k') + ' שקטה, כמו ב-' + L('know') + ' וב-' + L('knee') + '. נשמעת רק ' + L('n'); } },
+    { re: /^wr/, tip: function () { return 'ב-' + L('wr') + ' בתחילת מילה האות ' + L('w') + ' שקטה, כמו ב-' + L('write') + ' וב-' + L('wrong') + '. נשמעת רק ' + L('r'); } },
+    { re: /mb$/, tip: function () { return 'אחרי ' + L('m') + ' בסוף מילה האות ' + L('b') + ' שקטה, כמו ב-' + L('climb') + ' וב-' + L('lamb'); } },
+    { re: /igh/, tip: function () { return 'הצירוף ' + L('igh') + ' נשמע כמו "איי", והאותיות ' + L('gh') + ' שקטות, כמו ב-' + L('night') + ' וב-' + L('light'); } },
+    { re: /ough/, tip: function () { return 'הצירוף ' + L('ough') + ' נשמע בכמה צורות שונות (' + L('though, through, enough') + ') ואין לו כלל קבוע. צריך לשנן את המילה כולה'; } },
+    { re: /tion$/, tip: function () { return 'הסיומת ' + L('tion') + ' נשמעת "שן", כמו ב-' + L('action') + ' וב-' + L('station'); } },
+    { re: /ph/, tip: function () { return 'הצירוף ' + L('ph') + ' נשמע כמו ' + L('f') + ', כמו ב-' + L('phone') + ' וב-' + L('photo'); } },
+    { re: /ck/, tip: function () { return 'הצירוף ' + L('ck') + ' נשמע כמו ' + L('k') + ' ונכתב אחרי תנועה קצרה, כמו ב-' + L('back') + ' וב-' + L('duck'); } },
+    { re: /^wh/, tip: function () { return 'מילות שאלה רבות מתחילות ב-' + L('wh') + ': ' + L('what, when, where, which, who'); } },
+    { re: /th/, tip: function () { return 'את ' + L('th') + ' מוציאים עם קצה הלשון בין השיניים. בעברית אין צליל כזה, אבל כותבים אותו תמיד בשתי אותיות: ' + L('t') + ' ואז ' + L('h'); } },
+    { re: /([b-df-hj-np-tv-z])\1/, double: true, tip: function (m) { return 'באמצע המילה יש אות כפולה: ' + L(m[0]) + '. הצליל נשמע פעם אחת, אבל כותבים את האות פעמיים'; } },
+    { re: /[^aeiou ]e$/, min: 4, tip: function () { return 'האות ' + L('e') + ' בסוף המילה לרוב לא נשמעת. לפעמים היא גורמת לתנועה שלפניה להישמע ארוכה, כמו ' + L('cake') + ' לעומת ' + L('cap'); } },
+    { re: /ee|ea/, tip: function () { return 'הצירופים ' + L('ee') + ' ו-' + L('ea') + ' נשמעים לרוב כמו "אי" ארוכה (' + L('see, sea') + '). קל להתבלבל ביניהם, ולכן כדאי לזכור איזה מהם נכתב בכל מילה'; } },
+    { re: /ie|ei/, tip: function () { return 'הצירופים ' + L('ie') + ' ו-' + L('ei') + ' קל להחליף ביניהם. כדאי לזכור את המילה כולה ולא לנחש לפי הצליל'; } }
+  ];
+
+  // Positions in the correct word that were wrong, missing, or sit next to an extra letter.
+  function errorPositions(d) {
+    var pos = {}, matchedIdx = [], k = 0;
+    d.A.forEach(function (c, i) { if (!d.okA[i]) pos[i] = true; else matchedIdx.push(i); });
+    d.B.forEach(function (c, j) {
+      if (d.okB[j]) { k++; return; }
+      var prev = k > 0 ? matchedIdx[k - 1] : -1;
+      pos[prev] = true; pos[prev + 1] = true;
+    });
+    return pos;
+  }
+  function touches(pos, from, to) {
+    for (var i = from; i <= to; i++) if (pos[i]) return true;
+    return false;
+  }
+
+  var SUFFIX_PAIRS = [['ence', 'ance'], ['ent', 'ant'], ['ible', 'able']];
+
+  // Tips that answer the specific mistake the child made.
+  function diffTips(a, b, d) {
+    var out = [];
+    var i;
+
+    // Confusable endings, such as experience / experiance.
+    for (i = 0; i < SUFFIX_PAIRS.length; i++) {
+      var x = SUFFIX_PAIRS[i][0], y = SUFFIX_PAIRS[i][1];
+      var right = a.slice(-x.length) === x ? x : (a.slice(-y.length) === y ? y : '');
+      var wrong = right === x ? y : x;
+      if (right && b.slice(-wrong.length) === wrong && a.slice(0, -right.length) === b.slice(0, -wrong.length)) {
+        return ['הסיומות ' + L('-' + x) + ' וגם ' + L('-' + y) + ' נשמעות כמעט אותו דבר, ולכן אי אפשר לדעת איזו נכונה לפי הצליל. צריך לזכור כל מילה לגופה: ' + L(a) + ' נכתבת עם ' + L('-' + right)];
+      }
+    }
+
+    var miss = d.A.filter(function (c, k) { return !d.okA[k]; });
+    var extra = d.B.filter(function (c, k) { return !d.okB[k]; });
+    var isV = function (c) { return /^[aeiou]$/.test(c); };
+    var isLetter = function (c) { return /^[a-z]$/.test(c); };
+
+    if (miss.length && !extra.length && miss.every(isV)) {
+      out.push('חסרה אות תנועה (' + miss.map(function (c) { return L(c); }).join(', ') + '). בעברית לא תמיד כותבים תנועות, אבל באנגלית בכל הברה יש אות תנועה (' + L('a e i o u') + '). כדאי לספור הברות ולבדוק שבכל אחת יש תנועה');
+    } else if (miss.length === 1 && !extra.length && isLetter(miss[0]) && new RegExp(miss[0] + miss[0]).test(a)) {
+      out.push('חסרה אות כפולה: ' + L(miss[0] + miss[0]) + '. הצליל נשמע פעם אחת, אבל כותבים אותו פעמיים');
+    } else if (extra.length === 1 && isLetter(extra[0]) && !new RegExp(extra[0] + extra[0]).test(a) && new RegExp(extra[0] + extra[0]).test(b)) {
+      out.push('נכתבה אות כפולה (' + L(extra[0] + extra[0]) + ') שלא צריכה להיות כאן. במילה הזו האות מופיעה פעם אחת');
+    }
+
+    if (a.length === b.length) {
+      var pairs = [];
+      for (i = 0; i < a.length; i++) if (a.charAt(i) !== b.charAt(i)) pairs.push([a.charAt(i), b.charAt(i)]);
+      if (pairs.length && pairs.length <= 2) {
+        var has = function (p, q) {
+          return pairs.some(function (r) { return (r[0] === p && r[1] === q) || (r[0] === q && r[1] === p); });
+        };
+        if (has('v', 'w')) {
+          out.push('בעברית אותה אות (ו) משמשת גם ל-' + L('v') + ' וגם ל-' + L('w') + ', אבל באנגלית הן שתי אותיות שונות. ' + L('v') + ' נשמעת עם שיניים על השפה התחתונה, ו-' + L('w') + ' עם שפתיים מעוגלות, כמו ב-' + L('water'));
+        }
+        if (has('c', 'k') || has('c', 's') || has('k', 's')) {
+          out.push('האות ' + L('c') + ' נשמעת כמו ' + L('k') + ' לפני ' + L('a, o, u') + ' (כמו ב-' + L('cat') + ') וכמו ' + L('s') + ' לפני ' + L('e, i, y') + ' (כמו ב-' + L('city') + ')');
+        }
+        if (pairs.every(function (p) { return isV(p[0]) && isV(p[1]); })) {
+          out.push('נכתבה ' + pairs.map(function (p) { return L(p[1]) + ' במקום ' + L(p[0]); }).join(' ו-') + '. אותו צליל נכתב באנגלית לפעמים בכמה דרכים, ולכן צריך לזכור את המילה כולה ולא רק לשמוע אותה');
+        }
+      }
+    }
+    return out;
+  }
+
+  function tipsFor(word, given) {
+    var a = normEn(word), b = normEn(given || ''), out = [];
+    if (MNEM[a]) out.push(MNEM[a]);
+    var d = b ? diffMarks(a, b) : null;
+    var dt = d ? diffTips(a, b, d) : [];
+    dt.forEach(function (t) { out.push(t); });
+    if (!dt.length) {
+      // No specific mistake pattern found: show spelling rules, but only those that touch the wrong spot.
+      var pos = d ? errorPositions(d) : null;
+      PATTERNS.forEach(function (p) {
+        var m = p.re.exec(a);
+        if (!m || a.length < (p.min || 0)) return;
+        if (pos && !touches(pos, m.index, m.index + m[0].length - 1)) return;
+        out.push(p.tip(m));
+      });
+    }
+    if (!out.length) out.push('שיטה לזכירה: מסתכלים על המילה, מכסים אותה, כותבים מהזיכרון ובודקים. חוזרים על זה שלוש פעמים');
+    return out.slice(0, 2);
+  }
+
+  function tipBlock(tips) {
+    var t = el('div', 'tip');
+    t.appendChild(el('strong', null, 'טיפ לזכירה'));
+    tips.forEach(function (x) { t.appendChild(el('p', null, x)); });
+    return t;
+  }
+
+  function shuffle(arr) {
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+
+  function el(tag, cls, txt) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (txt != null) e.textContent = txt;
+    return e;
+  }
+
+  /* ---------- weekly list from words.txt ---------- */
+  var fromSite = false;
+  function loadSiteList() {
+    if (!window.fetch) return;
+    fetch('words.txt?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.arrayBuffer(); })
+      .then(function (buf) {
+        var text = new TextDecoder('utf-8').decode(buf).replace(/^﻿/, '');
+        if (!parseList(text).items.length) throw new Error('empty');
+        fromSite = true;
+        var ta = $('words');
+        ta.value = text; ta.readOnly = true;
+        $('formatHint').hidden = true;
+        $('siteNote').hidden = false;
+        refreshSetup(); persist();
+      })
+      .catch(function () { /* opened as a plain file or offline: keep the saved or example list */ });
+  }
+
+  /* ---------- screens ---------- */
+  function show(name) {
+    ['setup', 'practice', 'results'].forEach(function (n) { $('v-' + n).hidden = n !== name; });
+    window.scrollTo(0, 0);
+  }
+
+  function refreshSetup() {
+    var text = $('words').value;
+    var r = parseList(text);
+    var info = $('parseInfo');
+    if (r.problems.length) {
+      info.className = 'hint warn';
+      info.textContent = 'נמצאו ' + r.items.length + ' מילים. שורות שלא הובנו (חסרה מילה או משמעות): ' + r.problems.join(', ');
+    } else {
+      info.className = 'hint';
+      info.textContent = r.items.length ? 'נמצאו ' + r.items.length + ' מילים.' : 'עוד לא נכתבו מילים.';
+    }
+    $('exampleNote').hidden = fromSite || text !== SAMPLE;
+    $('startMeaning').disabled = $('startSpell').disabled = r.items.length === 0;
+    return r.items;
+  }
+
+  /* ---------- practice session ---------- */
+  var S = null;
+
+  function start(mode, items) {
+    var q = items.slice();
+    if ($('optShuffle').checked) shuffle(q);
+    S = { mode: mode, queue: q, i: 0, results: [], answered: false };
+    $('modeLabel').textContent = mode === 'spell' ? 'שומעים וכותבים באנגלית' : 'שומעים ומתרגמים';
+    show('practice');
+    showQuestion();
+  }
+
+  function showQuestion() {
+    var item = S.queue[S.i];
+    S.answered = false;
+    $('count').textContent = (S.i + 1) + ' מתוך ' + S.queue.length;
+    $('barFill').style.width = (S.i / S.queue.length * 100) + '%';
+    var inp = $('answer');
+    inp.value = ''; inp.readOnly = false;
+    if (S.mode === 'spell') {
+      inp.dir = 'ltr'; inp.lang = 'en';
+      $('prompt').textContent = 'כתבו את המילה באנגלית';
+      $('shownWord').hidden = true;
+    } else {
+      inp.dir = 'rtl'; inp.lang = 'he';
+      $('prompt').textContent = 'כתבו את המשמעות בעברית';
+      if ($('optShow').checked) { $('shownWord').textContent = item.en; $('shownWord').hidden = false; }
+      else { $('shownWord').hidden = true; }
+    }
+    var fb = $('feedback');
+    fb.hidden = true; fb.textContent = ''; fb.className = 'feedback';
+    $('checkBtn').textContent = 'בדיקה';
+    $('skipBtn').hidden = false;
+    inp.focus();
+    speak(item.en);
+  }
+
+  function grade(given, skipped) {
+    var item = S.queue[S.i];
+    var ok = !skipped && isCorrect(item, given, S.mode);
+    S.results.push({ item: item, ok: ok, given: given });
+    S.answered = true;
+    $('answer').readOnly = true;
+
+    var fb = $('feedback');
+    fb.textContent = '';
+    fb.className = 'feedback ' + (ok ? 'good' : 'bad');
+    fb.appendChild(el('p', 'fb-title', ok ? 'נכון!' : (skipped ? 'זו המילה:' : 'לא בדיוק. התשובה הנכונה:')));
+
+    if (S.mode === 'spell') {
+      var w = el('p', 'fb-word', item.en);
+      w.dir = 'ltr';
+      fb.appendChild(w);
+      fb.appendChild(el('p', 'fb-he', item.he));
+      if (!ok && !skipped) {
+        var d = diffMarks(normEn(item.en), normEn(given));
+        var box = el('div', 'diff');
+        var r1 = el('div'); r1.appendChild(el('small', null, 'מה שנכתב'));
+        d.B.forEach(function (c, k) { r1.appendChild(el('span', d.okB[k] ? 'ch' : 'ch extra', c)); });
+        var r2 = el('div'); r2.appendChild(el('small', null, 'אות שחסרה מסומנת'));
+        d.A.forEach(function (c, k) { r2.appendChild(el('span', d.okA[k] ? 'ch' : 'ch miss', c)); });
+        box.appendChild(r1); box.appendChild(r2);
+        fb.appendChild(box);
+      }
+      if (!ok) fb.appendChild(tipBlock(tipsFor(item.en, skipped ? '' : given)));
+    } else {
+      var w2 = el('p', 'fb-word', item.en);
+      w2.dir = 'ltr';
+      fb.appendChild(w2);
+      fb.appendChild(el('p', 'fb-he', item.he));
+    }
+    fb.hidden = false;
+    $('skipBtn').hidden = true;
+    $('checkBtn').textContent = S.i === S.queue.length - 1 ? 'לתוצאות' : 'הבאה';
+    $('checkBtn').focus();
+  }
+
+  function next() {
+    S.i++;
+    if (S.i >= S.queue.length) finish(); else showQuestion();
+  }
+
+  function finish() {
+    if (synth) { try { synth.cancel(); } catch (e) {} }
+    var total = S.results.length;
+    var good = S.results.filter(function (r) { return r.ok; }).length;
+    var missed = S.results.filter(function (r) { return !r.ok; });
+    $('scoreBig').textContent = good + ' מתוך ' + total;
+    $('scoreMsg').textContent = good === total ? 'כל הכבוד, הכול נכון!' : (good / total >= 0.7 ? 'יפה מאוד!' : 'ממשיכים לתרגל, זה יבוא');
+    $('scoreSub').textContent = missed.length ? 'אפשר לתרגל שוב את ' + missed.length + ' המילים שהיו קשות.' : 'אפשר לנסות את התרגול השני.';
+    var list = $('missList');
+    list.textContent = '';
+    missed.forEach(function (r) {
+      var li = el('li');
+      var box = el('div', 'w');
+      var en = el('span', 'en', r.item.en); en.dir = 'ltr';
+      box.appendChild(en); box.appendChild(el('span', 'he', r.item.he));
+      if (S.mode === 'spell') {
+        var tl = tipsFor(r.item.en, r.given)[0];
+        if (tl) box.appendChild(el('span', 'tl', tl));
+      }
+      var b = el('button'); b.type = 'button';
+      b.setAttribute('aria-label', 'השמעה: ' + r.item.en);
+      b.innerHTML = SPEAKER_SVG;
+      b.addEventListener('click', function () { speak(r.item.en); });
+      li.appendChild(box); li.appendChild(b);
+      list.appendChild(li);
+    });
+    $('missCard').hidden = !missed.length;
+    $('retryMiss').hidden = !missed.length;
+    $('retryMiss').textContent = 'תרגול הטעויות (' + missed.length + ')';
+    S.missedItems = missed.map(function (r) { return r.item; });
+    show('results');
+  }
+
+  /* ---------- events ---------- */
+  $('words').addEventListener('input', function () { refreshSetup(); persist(); });
+  ['optShuffle', 'optShow', 'speedSel'].forEach(function (id) {
+    $(id).addEventListener('change', persist);
+  });
+  $('voiceSel').addEventListener('change', function () { voiceChosen = true; updateVoiceName(); persist(); });
+  $('voiceBtn').addEventListener('click', cycleVoice);
+  $('testVoice').addEventListener('click', function () { speak('Hello! This is how the words will sound.'); });
+
+  $('startMeaning').addEventListener('click', function () { start('meaning', refreshSetup()); });
+  $('startSpell').addEventListener('click', function () { start('spell', refreshSetup()); });
+
+  $('speakBtn').addEventListener('click', function () { speak(S.queue[S.i].en); $('answer').focus(); });
+  $('slowBtn').addEventListener('click', function () { speak(S.queue[S.i].en, 0.5); if (!S.answered) $('answer').focus(); });
+
+  $('answerForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (S.answered) { next(); return; }
+    var g = $('answer').value;
+    if (!g.trim()) {
+      var fb = $('feedback');
+      fb.className = 'feedback info';
+      fb.textContent = 'כתבו תשובה, או לחצו על ״לא יודעת״.';
+      fb.hidden = false;
+      $('answer').focus();
+      return;
+    }
+    grade(g, false);
+  });
+  $('skipBtn').addEventListener('click', function () { if (!S.answered) grade('', true); });
+
+  $('back').addEventListener('click', function () {
+    if (synth) { try { synth.cancel(); } catch (e) {} }
+    show('setup');
+  });
+  $('retryMiss').addEventListener('click', function () { start(S.mode, S.missedItems); });
+  $('again').addEventListener('click', function () { start(S.mode, refreshSetup()); });
+  $('toSetup').addEventListener('click', function () { show('setup'); });
+
+  refreshSetup();
+  loadSiteList();
+})();
+</script>
+
+</body>
+</html>
