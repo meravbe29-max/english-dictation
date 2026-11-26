@@ -312,6 +312,8 @@ textarea[readonly] { min-height: 140px; }
     </div>
   </section>
 
+  <p class="hint" style="text-align:center">גרסה 26.11 ג · חזרה על מילה שגויה</p>
+
 </div>
 
 <script>
@@ -853,6 +855,19 @@ textarea[readonly] { min-height: 140px; }
       fb.className = 'feedback info';
       fb.textContent = 'כתבו תשובה, או לחצו על ״לא יודעת״.';
       fb.hidden = false;
+      $('answer').focus();
+      return;
+    }
+    // A answer in the wrong alphabet is not a mistake in the word, so ask for the right keyboard instead of marking it wrong.
+    var hasHe = HE.test(g), hasLat = LAT.test(g);
+    if ((S.mode === 'meaning' && hasLat && !hasHe) || (S.mode === 'spell' && hasHe && !hasLat)) {
+      var w = $('feedback');
+      w.className = 'feedback info';
+      w.textContent = S.mode === 'meaning'
+        ? 'בתרגול הזה כותבים את המשמעות בעברית. עוברים למקלדת בעברית וכותבים שוב.'
+        : 'בתרגול הזה כותבים את המילה באנגלית. עוברים למקלדת באנגלית וכותבים שוב.';
+      w.hidden = false;
+      $('answer').select();
       $('answer').focus();
       return;
     }
