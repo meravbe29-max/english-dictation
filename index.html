@@ -153,6 +153,9 @@ details.opts summary { cursor: pointer; font-weight: 600; min-height: 32px; }
 .speaker.speaking .ring + .ring { animation-delay: 0.55s; }
 @keyframes pulse { from { transform: scale(1); opacity: 0.7; } to { transform: scale(1.5); opacity: 0; } }
 textarea[readonly] { min-height: 140px; }
+.stage.review #feedback { order: 1; }
+.stage.review #answerForm { order: 2; }
+.stage.review #answer, .stage.review #prompt { display: none; }
 .row2 { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .shown { font-size: 1.6rem; font-weight: 600; direction: ltr; }
 #answerForm { width: 100%; display: grid; gap: 12px; text-align: start; }
@@ -263,7 +266,7 @@ textarea[readonly] { min-height: 140px; }
     </div>
     <div class="bar" aria-hidden="true"><div id="barFill"></div></div>
 
-    <div class="card stage">
+    <div class="card stage" id="stage">
       <p class="mode-label" id="modeLabel"></p>
       <button type="button" class="speaker" id="speakBtn" aria-label="השמעת המילה">
         <span class="ring"></span><span class="ring"></span>
@@ -695,6 +698,7 @@ textarea[readonly] { min-height: 140px; }
     var item = S.queue[S.i];
     S.answered = false;
     S.retry = false; S.needRetry = false; S.fails = 0;
+    $('stage').classList.remove('review');
     $('skipBtn').textContent = 'לא יודעת';
     $('count').textContent = (S.i + 1) + ' מתוך ' + S.queue.length;
     $('barFill').style.width = (S.i / S.queue.length * 100) + '%';
@@ -722,6 +726,7 @@ textarea[readonly] { min-height: 140px; }
   function startRetry() {
     var item = S.queue[S.i];
     S.retry = true; S.answered = false; S.needRetry = false;
+    $('stage').classList.remove('review');
     var inp = $('answer');
     inp.value = ''; inp.readOnly = false;
     $('prompt').textContent = S.mode === 'spell' ? 'עוד פעם: כתבו את המילה באנגלית' : 'עוד פעם: כתבו את המשמעות בעברית';
@@ -741,6 +746,7 @@ textarea[readonly] { min-height: 140px; }
     if (!S.retry) S.results.push({ item: item, ok: ok, given: given });
     S.answered = true;
     S.needRetry = !ok;
+    $('stage').classList.toggle('review', !ok);
     if (!ok) S.fails++;
     $('answer').readOnly = true;
 
