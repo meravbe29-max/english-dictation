@@ -694,6 +694,8 @@ textarea[readonly] { min-height: 140px; }
   function showQuestion() {
     var item = S.queue[S.i];
     S.answered = false;
+    S.retry = false; S.needRetry = false; S.fails = 0;
+    $('skipBtn').textContent = 'לא יודעת';
     $('count').textContent = (S.i + 1) + ' מתוך ' + S.queue.length;
     $('barFill').style.width = (S.i / S.queue.length * 100) + '%';
     var inp = $('answer');
@@ -716,17 +718,36 @@ textarea[readonly] { min-height: 140px; }
     speak(item.en);
   }
 
+  // After a mistake and its correction, the same word comes back until it is written correctly.
+  function startRetry() {
+    var item = S.queue[S.i];
+    S.retry = true; S.answered = false; S.needRetry = false;
+    var inp = $('answer');
+    inp.value = ''; inp.readOnly = false;
+    $('prompt').textContent = S.mode === 'spell' ? 'עוד פעם: כתבו את המילה באנגלית' : 'עוד פעם: כתבו את המשמעות בעברית';
+    var fb = $('feedback');
+    fb.hidden = true; fb.textContent = ''; fb.className = 'feedback';
+    $('checkBtn').textContent = 'בדיקה';
+    $('skipBtn').textContent = 'לא יודעת';
+    $('skipBtn').hidden = false;
+    inp.focus();
+    speak(item.en);
+  }
+
   function grade(given, skipped) {
     var item = S.queue[S.i];
     var ok = !skipped && isCorrect(item, given, S.mode);
-    S.results.push({ item: item, ok: ok, given: given });
+    // Only the first try counts toward the score.
+    if (!S.retry) S.results.push({ item: item, ok: ok, given: given });
     S.answered = true;
+    S.needRetry = !ok;
+    if (!ok) S.fails++;
     $('answer').readOnly = true;
 
     var fb = $('feedback');
     fb.textContent = '';
     fb.className = 'feedback ' + (ok ? 'good' : 'bad');
-    fb.appendChild(el('p', 'fb-title', ok ? 'נכון!' : (skipped ? 'זו המילה:' : 'לא בדיוק. התשובה הנכונה:')));
+    fb.appendChild(el('p', 'fb-title', ok ? (S.retry ? 'יפה! עכשיו נכון.' : 'נכון!') : (skipped ? 'זו המילה:' : 'לא בדיוק. התשובה הנכונה:')));
 
     if (S.mode === 'spell') {
       var w = el('p', 'fb-word', item.en);
@@ -751,8 +772,16 @@ textarea[readonly] { min-height: 140px; }
       fb.appendChild(el('p', 'fb-he', item.he));
     }
     fb.hidden = false;
-    $('skipBtn').hidden = true;
-    $('checkBtn').textContent = S.i === S.queue.length - 1 ? 'לתוצאות' : 'הבאה';
+    var last = S.i === S.queue.length - 1;
+    if (ok) {
+      $('skipBtn').hidden = true;
+      $('checkBtn').textContent = last ? 'לתוצאות' : 'הבאה';
+    } else {
+      $('checkBtn').textContent = 'נסו שוב';
+      // After three misses on the same word, offer a way to move on.
+      $('skipBtn').hidden = S.fails < 3;
+      $('skipBtn').textContent = last ? 'לתוצאות' : 'למילה הבאה';
+    }
     $('checkBtn').focus();
   }
 
@@ -811,7 +840,7 @@ textarea[readonly] { min-height: 140px; }
 
   $('answerForm').addEventListener('submit', function (e) {
     e.preventDefault();
-    if (S.answered) { next(); return; }
+    if (S.answered) { if (S.needRetry) startRetry(); else next(); return; }
     var g = $('answer').value;
     if (!g.trim()) {
       var fb = $('feedback');
@@ -823,7 +852,10 @@ textarea[readonly] { min-height: 140px; }
     }
     grade(g, false);
   });
-  $('skipBtn').addEventListener('click', function () { if (!S.answered) grade('', true); });
+  $('skipBtn').addEventListener('click', function () {
+    if (S.answered) { if (S.needRetry) next(); return; }
+    grade('', true);
+  });
 
   $('back').addEventListener('click', function () {
     if (synth) { try { synth.cancel(); } catch (e) {} }
