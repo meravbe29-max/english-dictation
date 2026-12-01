@@ -1,21 +1,15 @@
 # הרשימה של השבוע. שורה לכל מילה: המילה באנגלית, מקף והמשמעות בעברית.
 # אם יש כמה משמעויות מקובלות, מפרידים ביניהן בקו נטוי (/).
 # שורה שמתחילה בסימן # היא הערה ולא נספרת כמילה.
-bravery - אומץ
-fear - פחד
-meaning - משמעות
-even though - למרות
-often - לעתים קרובות
-miss out - לפספס
-important - חשוב
-opportunity - הזדמנות
-experience - חוויה
-polite - מנומסת
-delicate - מעודן
-path - דרך
-brave - אמיצה
-helmet - קסדה
-courage - אומץ
-instead - במקום
-born - נולד
-officially - באופן רשמי
+for instance - לדוגמא / לדוגמה
+acknowledge - להכיר ב
+achieve - להשיג
+complete - להשלים
+synonym - נרדפת
+paragraph - פסקה
+expect - לצפות
+tolerate - לסבול
+clarify - להבהיר
+confidence - בטחון עצמי / ביטחון עצמי
+struggle - להיאבק
+success - הצלחה
