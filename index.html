@@ -277,6 +277,7 @@ textarea[readonly] { min-height: 140px; }
         <button type="button" class="ghost" id="voiceBtn" hidden>קול אחר</button>
       </div>
       <p class="hint" id="voiceName"></p>
+      <p class="hint warn" id="soundHint" hidden>לא נשמע צליל? באייפון בודקים שמתג השקט בצד המכשיר כבוי (אין פס כתום), שעוצמת הקול למעלה, ואז לוחצים שוב על הרמקול.</p>
       <p class="shown" id="shownWord" hidden></p>
 
       <form id="answerForm" autocomplete="off">
@@ -312,7 +313,7 @@ textarea[readonly] { min-height: 140px; }
     </div>
   </section>
 
-  <p class="hint" style="text-align:center">גרסה 26.11 ג · חזרה על מילה שגויה</p>
+  <p class="hint" style="text-align:center">גרסה 4.12 · קול באייפון</p>
 
 </div>
 
@@ -423,17 +424,25 @@ textarea[readonly] { min-height: 140px; }
   }
   function setSpeaking(on) { $('speakBtn').classList.toggle('speaking', on); }
 
+  var speechWarnTimer = null;
   function speak(text, rate) {
     if (!synth) return;
-    try { synth.cancel(); } catch (e) {}
     var u = new SpeechSynthesisUtterance(text);
     var v = currentVoice();
     if (v) { u.voice = v; u.lang = v.lang.replace('_', '-'); } else { u.lang = 'en-US'; }
     u.rate = rate || parseFloat($('speedSel').value) || 0.9;
-    u.onstart = function () { if (curUtter === u) setSpeaking(true); };
+    var started = false;
+    u.onstart = function () { started = true; if (curUtter === u) setSpeaking(true); $('soundHint').hidden = true; };
     u.onend = u.onerror = function () { if (curUtter === u) setSpeaking(false); };
     curUtter = u;
-    setTimeout(function () { try { synth.speak(u); } catch (e) {} }, 40);
+    clearTimeout(speechWarnTimer);
+    var go = function () { try { synth.speak(u); } catch (e) {} };
+    var busy = false;
+    try { busy = synth.speaking || synth.pending; } catch (e) {}
+    // iPhone only plays speech that starts inside the tap itself, so speak at once when nothing is playing.
+    if (busy) { try { synth.cancel(); } catch (e) {} setTimeout(go, 60); } else { go(); }
+    // If nothing started playing, tell the person what usually fixes it.
+    speechWarnTimer = setTimeout(function () { if (!started && curUtter === u) $('soundHint').hidden = false; }, 2500);
   }
 
   /* ---------- parsing the word list ---------- */
