@@ -313,7 +313,7 @@ textarea[readonly] { min-height: 140px; }
     </div>
   </section>
 
-  <p class="hint" style="text-align:center">גרסה 7 · קול ברירת מחדל</p>
+  <p class="hint" style="text-align:center">גרסה 8 · מצב השמעה לאייפון</p>
 
 </div>
 
@@ -436,8 +436,25 @@ textarea[readonly] { min-height: 140px; }
     return true;
   }
 
+  // iOS can play speech on the muted "ambient" audio session; request "playback" and prime it with a silent clip inside the tap.
+  var IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var silentEl = null;
+  function unlockAudio() {
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    if (!IS_IOS) return;
+    try {
+      if (!silentEl) {
+        silentEl = new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=');
+        silentEl.setAttribute('playsinline', '');
+      }
+      var p = silentEl.play();
+      if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
+  }
+
   function speak(text, rate, tries, noVoice) {
     if (!synth) return;
+    if (!tries) unlockAudio();
     tries = tries || 0;
     var u = new SpeechSynthesisUtterance(text);
     var v = noVoice ? null : currentVoice();
