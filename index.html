@@ -313,7 +313,7 @@ textarea[readonly] { min-height: 140px; }
     </div>
   </section>
 
-  <p class="hint" style="text-align:center">גרסה 5 · הודעת שגיאה לקול</p>
+  <p class="hint" style="text-align:center">גרסה 7 · קול ברירת מחדל</p>
 
 </div>
 
@@ -360,8 +360,10 @@ textarea[readonly] { min-height: 140px; }
   // Rank installed English voices so the more natural ones come first.
   function voiceScore(v) {
     var n = v.name || '', s = 0;
-    if (/natural|neural|premium|enhanced/i.test(n)) s += 5;
-    if (/siri/i.test(n)) s += 4;
+    if (/natural|neural/i.test(n)) s += 5;
+    if (/premium|enhanced/i.test(n)) s += 2;
+    if (/siri/i.test(n)) s -= 8;
+    if (/samantha/i.test(n)) s += 3;
     if (/google/i.test(n)) s += 3;
     if (/online/i.test(n)) s += 2;
     if (/samantha|karen|daniel|moira|serena|aria|jenny|libby|sonia/i.test(n)) s += 2;
@@ -373,43 +375,37 @@ textarea[readonly] { min-height: 140px; }
 
   function loadVoices() {
     if (!synth) return;
-    voices = synth.getVoices().filter(function (v) { return /^en/i.test(v.lang); });
+    var NOVELTY = /^(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|superstar|trinoids|whisper|wobble|zarvox)\b/i;
+    voices = synth.getVoices().filter(function (v) { return /^en/i.test(v.lang) && !NOVELTY.test(v.name || ''); });
     voices.sort(function (a, b) { return voiceScore(b) - voiceScore(a); });
     var sel = $('voiceSel');
     var keep = voiceChosen ? (sel.value || saved.voice || '') : '';
     sel.textContent = '';
-    if (!voices.length) {
-      var o = document.createElement('option');
-      o.value = ''; o.textContent = 'ברירת המחדל של המכשיר';
-      sel.appendChild(o);
-      return;
-    }
+    var d = document.createElement('option');
+    d.value = ''; d.textContent = 'ברירת המחדל של המכשיר (מומלץ)';
+    sel.appendChild(d);
     voices.forEach(function (v) {
       var o = document.createElement('option');
       o.value = v.voiceURI;
       o.textContent = v.name + ' (' + v.lang.replace('_', '-') + ')' + (voiceScore(v) >= 4 ? ' – מומלץ' : '');
       sel.appendChild(o);
     });
-    var pick = voices.filter(function (v) { return v.voiceURI === keep; })[0] || voices[0];
-    sel.value = pick.voiceURI;
-    $('voiceBtn').hidden = voices.length < 2;
+    var pick = voices.filter(function (v) { return v.voiceURI === keep; })[0];
+    sel.value = pick ? pick.voiceURI : '';
+    $('voiceBtn').hidden = sel.options.length < 2;
     updateVoiceName();
   }
 
   function updateVoiceName() {
     var v = currentVoice();
-    $('voiceName').textContent = v ? 'קול נוכחי: ' + L(v.name) : '';
+    $('voiceName').textContent = 'קול נוכחי: ' + (v ? L(v.name) : 'ברירת המחדל של המכשיר');
   }
 
-  // Practice screen: jump to the next voice in the ranked list and replay the word.
+  // Practice screen: jump to the next voice in the list (the device default comes first) and replay the word.
   function cycleVoice() {
-    if (voices.length < 2) return;
-    var sel = $('voiceSel');
-    var i = voices.findIndex(function (v) { return v.voiceURI === sel.value; });
-    sel.value = voices[(i + 1) % voices.length].voiceURI;
+    if (!nextVoice()) return;
     voiceChosen = true;
     persist();
-    updateVoiceName();
     speak(S.queue[S.i].en);
     if (!S.answered) $('answer').focus();
   }
@@ -431,22 +427,42 @@ textarea[readonly] { min-height: 140px; }
     $('soundHint').hidden = false;
   }
 
-  function speak(text, rate, useDefaultVoice) {
+  // Move to the next choice in the voice list (used when the current one stays silent on this device).
+  function nextVoice() {
+    var sel = $('voiceSel');
+    if (sel.options.length < 2) return false;
+    sel.selectedIndex = (sel.selectedIndex + 1) % sel.options.length;
+    updateVoiceName();
+    return true;
+  }
+
+  function speak(text, rate, tries, noVoice) {
     if (!synth) return;
+    tries = tries || 0;
     var u = new SpeechSynthesisUtterance(text);
-    var v = useDefaultVoice ? null : currentVoice();
+    var v = noVoice ? null : currentVoice();
     if (v) { u.voice = v; u.lang = v.lang.replace('_', '-'); } else { u.lang = 'en-US'; }
     u.rate = rate || parseFloat($('speedSel').value) || 0.9;
-    var started = false;
-    u.onstart = function () { started = true; if (curUtter === u) setSpeaking(true); $('soundHint').hidden = true; };
-    u.onend = function () { if (curUtter === u) setSpeaking(false); };
+    var started = false, t0 = 0;
+    u.onstart = function () { started = true; t0 = Date.now(); if (curUtter === u) setSpeaking(true); $('soundHint').hidden = true; };
+    u.onend = function () {
+      if (curUtter !== u) return;
+      setSpeaking(false);
+      var took = Date.now() - t0;
+      if (started && took < 150 && text.length > 3 && tries < 3 && $('voiceSel').options.length > 1) {
+        // A real word takes longer than this to say: this voice is silent here, so try the next one.
+        if (nextVoice()) speak(text, rate, tries + 1);
+      } else if (started && took >= 150 && tries > 0) {
+        voiceChosen = true; persist();
+      }
+    };
     u.onerror = function (ev) {
       if (curUtter !== u) return;
       setSpeaking(false);
       var code = ev && ev.error ? ev.error : 'unknown';
       if (code === 'interrupted' || code === 'canceled') return;
-      // The chosen voice may not work on this device: try once more with the device's default voice.
-      if (v) { speak(text, rate, true); return; }
+      if (tries < 3 && nextVoice()) { speak(text, rate, tries + 1); return; }
+      if (v) { speak(text, rate, tries + 1, true); return; }
       showSoundHint('error ' + code + ', voices ' + voices.length);
     };
     curUtter = u;
@@ -456,7 +472,6 @@ textarea[readonly] { min-height: 140px; }
     try { busy = synth.speaking || synth.pending; } catch (e) {}
     // iPhone only plays speech that starts inside the tap itself, so speak at once when nothing is playing.
     if (busy) { try { synth.cancel(); } catch (e) {} setTimeout(go, 60); } else { go(); }
-    // If nothing started playing, tell the person what usually fixes it.
     speechWarnTimer = setTimeout(function () {
       if (!started && curUtter === u) showSoundHint('no start, voices ' + voices.length + (v ? ', voice ' + v.name : ', default voice'));
     }, 2500);
