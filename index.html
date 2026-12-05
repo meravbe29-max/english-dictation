@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>הכתבות באנגלית</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -196,6 +197,8 @@ textarea[readonly] { min-height: 140px; }
 .miss-list button svg { width: 22px; height: 22px; }
 .actions { display: grid; gap: 10px; }
 
+.rec-word { font-size: 2.2rem; font-weight: 600; direction: ltr; unicode-bidi: isolate; line-height: 1.2; }
+.rec-on { background: var(--bad) !important; color: #fff !important; border-color: var(--bad) !important; }
 @media (prefers-reduced-motion: reduce) {
   .speaker.speaking .ring { animation: none; opacity: 0.5; }
   #barFill { transition: none; }
@@ -234,6 +237,13 @@ textarea[readonly] { min-height: 140px; }
       </button>
     </div>
 
+    <div class="card" id="recCard">
+      <h2>הקלטת המילים בקול שלך</h2>
+      <p class="hint">אם ההקראה האוטומטית לא נשמעת במכשיר הזה, אפשר להקליט כל מילה בקול שלך. ההקלטות נשמרות במכשיר הזה בלבד, והדף מנגן אותן במקום ההקראה.</p>
+      <p class="hint" id="recSummary" aria-live="polite"></p>
+      <button type="button" class="ghost" id="openRecord">הקלטת המילים</button>
+    </div>
+
     <details class="card opts">
       <summary>הגדרות קול וסדר</summary>
       <div class="opts-body">
@@ -253,9 +263,34 @@ textarea[readonly] { min-height: 140px; }
           </div>
         </div>
         <p class="hint">אם הקול מתכתי, כדאי לנסות קול אחר מהרשימה (הקולות המומלצים בראש הרשימה). ב-<bdi>Edge</bdi> יש קולות <bdi>Natural</bdi>, ב-<bdi>Chrome</bdi> יש <bdi>Google US English</bdi>, ובאייפון אפשר להוריד קול <bdi>Enhanced</bdi> דרך הגדרות ← נגישות ← תוכן מדובר ← קולות. אפשר גם לבחור הקראה איטית.</p>
+        <p class="hint">"קול מהאינטרנט" הוא ניסיון אחרון כשאין צליל במכשיר: כל מילה נשלחת לשירות ההקראה של Google (שירות לא רשמי שעלול להפסיק לעבוד). הוא נבחר רק ידנית, ולא עובר אליו אוטומטית.</p>
         <button type="button" class="ghost" id="testVoice">בדיקת קול</button>
       </div>
     </details>
+  </section>
+
+  <!-- Screen: record the words -->
+  <section id="v-record" hidden>
+    <div class="topbar">
+      <button type="button" class="ghost" id="recBack">חזרה</button>
+      <div class="count" id="recCount"></div>
+    </div>
+    <div class="card stage">
+      <p class="mode-label">הקלטת המילים</p>
+      <p class="rec-word" id="recWord"></p>
+      <p class="fb-he" id="recHe"></p>
+      <p class="hint" id="recStatus" aria-live="polite"></p>
+      <div class="row2">
+        <button type="button" class="primary" id="recBtn">הקלטה</button>
+        <button type="button" class="ghost" id="recPlay">השמעה</button>
+      </div>
+      <div class="row2">
+        <button type="button" class="ghost" id="recPrev">הקודמת</button>
+        <button type="button" class="ghost" id="recNext">הבאה</button>
+      </div>
+      <p class="hint">לוחצים "הקלטה", אומרים את המילה בקול ברור, ולוחצים "עצירה". ההקלטה נשמרת ומושמעת מיד.</p>
+    </div>
+    <button type="button" class="ghost" id="recDelAll">מחיקת כל ההקלטות</button>
   </section>
 
   <!-- Screen 2: practice -->
@@ -313,7 +348,7 @@ textarea[readonly] { min-height: 140px; }
     </div>
   </section>
 
-  <p class="hint" style="text-align:center">גרסה 8 · מצב השמעה לאייפון</p>
+  <p class="hint" style="text-align:center">גרסה 11 · קול מהאינטרנט</p>
 
 </div>
 
@@ -354,6 +389,7 @@ textarea[readonly] { min-height: 140px; }
   var synth = window.speechSynthesis || null;
   var voices = [];
   var curUtter = null;
+  var NET = '__net__';
   var voiceChosen = !!saved.voiceChosen;
   if (!synth) $('noSpeech').hidden = false;
 
@@ -390,20 +426,23 @@ textarea[readonly] { min-height: 140px; }
       o.textContent = v.name + ' (' + v.lang.replace('_', '-') + ')' + (voiceScore(v) >= 4 ? ' – מומלץ' : '');
       sel.appendChild(o);
     });
+    var net = document.createElement('option');
+    net.value = NET; net.textContent = 'קול מהאינטרנט (רק אם אין צליל אחרת)';
+    sel.appendChild(net);
     var pick = voices.filter(function (v) { return v.voiceURI === keep; })[0];
-    sel.value = pick ? pick.voiceURI : '';
+    sel.value = pick ? pick.voiceURI : (keep === NET ? NET : '');
     $('voiceBtn').hidden = sel.options.length < 2;
     updateVoiceName();
   }
 
   function updateVoiceName() {
     var v = currentVoice();
-    $('voiceName').textContent = 'קול נוכחי: ' + (v ? L(v.name) : 'ברירת המחדל של המכשיר');
+    $('voiceName').textContent = 'קול נוכחי: ' + ($('voiceSel').value === NET ? 'קול מהאינטרנט' : v ? L(v.name) : 'ברירת המחדל של המכשיר');
   }
 
   // Practice screen: jump to the next voice in the list (the device default comes first) and replay the word.
   function cycleVoice() {
-    if (!nextVoice()) return;
+    if (!nextVoice(true)) return;
     voiceChosen = true;
     persist();
     speak(S.queue[S.i].en);
@@ -420,6 +459,121 @@ textarea[readonly] { min-height: 140px; }
   }
   function setSpeaking(on) { $('speakBtn').classList.toggle('speaking', on); }
 
+  /* ---------- recorded words (saved on this device) ---------- */
+  var clips = {};          // normalized word -> object URL of the recording
+  var clipBlobs = {};      // normalized word -> Blob (kept in memory even if storage is blocked)
+  var clipDB = null;
+  var player = new Audio();
+  player.setAttribute('playsinline', '');
+
+  function clipDBOpen(done) {
+    try {
+      var r = indexedDB.open('dictation-audio', 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore('clips'); };
+      r.onsuccess = function () { clipDB = r.result; done(); };
+      r.onerror = r.onblocked = function () { done(); };
+    } catch (e) { done(); }
+  }
+  function clipSet(key, blob) {
+    if (clips[key]) { try { URL.revokeObjectURL(clips[key]); } catch (e) {} }
+    clipBlobs[key] = blob;
+    clips[key] = URL.createObjectURL(blob);
+    if (!clipDB) return;
+    try { clipDB.transaction('clips', 'readwrite').objectStore('clips').put(blob, key); } catch (e) {}
+  }
+  function clipLoadAll(done) {
+    if (!clipDB) { done(); return; }
+    try {
+      var req = clipDB.transaction('clips', 'readonly').objectStore('clips').openCursor();
+      req.onsuccess = function () {
+        var c = req.result;
+        if (c) { clipBlobs[c.key] = c.value; clips[c.key] = URL.createObjectURL(c.value); c.continue(); } else { done(); }
+      };
+      req.onerror = function () { done(); };
+    } catch (e) { done(); }
+  }
+  function clipClearAll() {
+    Object.keys(clips).forEach(function (k) { try { URL.revokeObjectURL(clips[k]); } catch (e) {} });
+    clips = {}; clipBlobs = {};
+    if (clipDB) { try { clipDB.transaction('clips', 'readwrite').objectStore('clips').clear(); } catch (e) {} }
+  }
+
+  // Play the recording of a word. Returns false when there is none, so the caller can use speech instead.
+  function playClip(key, speed, onFail) {
+    var url = clips[key];
+    if (!url) return false;
+    try {
+      player.pause();
+      player.src = url;
+      player.defaultPlaybackRate = speed || 1;
+      player.playbackRate = speed || 1;
+      player.onended = function () { setSpeaking(false); };
+      player.onerror = function () { setSpeaking(false); };
+      setSpeaking(true);
+      var p = player.play();
+      if (p && p.catch) p.catch(function () { setSpeaking(false); if (onFail) onFail(); });
+    } catch (e) { setSpeaking(false); return false; }
+    return true;
+  }
+
+  function updateRecSummary(items) {
+    var n = items.filter(function (it) { return clips[normEn(it.en)]; }).length;
+    $('recSummary').textContent = items.length ? 'הוקלטו ' + n + ' מתוך ' + items.length + ' מילים.' : '';
+  }
+
+  var RC = { items: [], i: 0, recorder: null, stream: null, chunks: [] };
+  function recShow() {
+    var it = RC.items[RC.i];
+    $('recCount').textContent = (RC.i + 1) + ' מתוך ' + RC.items.length;
+    $('recWord').textContent = it.en;
+    $('recHe').textContent = it.he;
+    var has = !!clips[normEn(it.en)];
+    $('recPlay').disabled = !has;
+    $('recStatus').textContent = has ? 'יש הקלטה למילה הזו. אפשר להשמיע או להקליט מחדש.' : 'עוד אין הקלטה למילה הזו.';
+    $('recPrev').disabled = RC.i === 0;
+    $('recNext').disabled = RC.i === RC.items.length - 1;
+  }
+  function recStopTracks() {
+    if (RC.stream) { RC.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} }); RC.stream = null; }
+  }
+  function recToggle() {
+    var btn = $('recBtn');
+    if (RC.recorder && RC.recorder.state === 'recording') { RC.recorder.stop(); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+      $('recStatus').textContent = 'הדפדפן הזה לא מאפשר הקלטה. אפשר לנסות ב-Safari או ב-Chrome.';
+      return;
+    }
+    try { player.pause(); } catch (e) {}
+    var key = normEn(RC.items[RC.i].en);
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      RC.stream = stream;
+      var mt = '';
+      ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg'].some(function (t) {
+        if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) { mt = t; return true; }
+        return false;
+      });
+      var rec = mt ? new MediaRecorder(stream, { mimeType: mt }) : new MediaRecorder(stream);
+      RC.recorder = rec; RC.chunks = [];
+      rec.ondataavailable = function (e) { if (e.data && e.data.size) RC.chunks.push(e.data); };
+      rec.onstop = function () {
+        recStopTracks();
+        btn.textContent = 'הקלטה'; btn.classList.remove('rec-on');
+        var blob = new Blob(RC.chunks, { type: rec.mimeType || mt || 'audio/mp4' });
+        if (blob.size < 1500) { $('recStatus').textContent = 'ההקלטה קצרה מדי. מנסים שוב.'; recShow(); return; }
+        clipSet(key, blob);
+        recShow();
+        $('recStatus').textContent = 'נשמר. זו ההקלטה:';
+        playClip(key, 1);
+      };
+      rec.start();
+      btn.textContent = 'עצירה'; btn.classList.add('rec-on');
+      $('recStatus').textContent = 'מקליטים... אומרים את המילה ולוחצים "עצירה".';
+    }).catch(function () {
+      recStopTracks();
+      $('recStatus').textContent = 'אין הרשאה למיקרופון. באייפון: הגדרות ← Safari ← מיקרופון, ולבחור "שאל" או "אפשר", ואז לרענן את הדף.';
+    });
+  }
+
   var speechWarnTimer = null;
   var HINT_BASE = 'לא נשמע צליל? באייפון בודקים שמתג השקט בצד המכשיר כבוי (אין פס כתום), שעוצמת הקול למעלה, ואז לוחצים שוב על הרמקול.';
   function showSoundHint(detail) {
@@ -428,12 +582,16 @@ textarea[readonly] { min-height: 140px; }
   }
 
   // Move to the next choice in the voice list (used when the current one stays silent on this device).
-  function nextVoice() {
-    var sel = $('voiceSel');
-    if (sel.options.length < 2) return false;
-    sel.selectedIndex = (sel.selectedIndex + 1) % sel.options.length;
-    updateVoiceName();
-    return true;
+  function nextVoice(allowNet) {
+    var sel = $('voiceSel'), n = sel.options.length;
+    for (var k = 1; k < n; k++) {
+      var idx = (sel.selectedIndex + k) % n;
+      if (!allowNet && sel.options[idx].value === NET) continue;
+      sel.selectedIndex = idx;
+      updateVoiceName();
+      return true;
+    }
+    return false;
   }
 
   // iOS can play speech on the muted "ambient" audio session; request "playback" and prime it with a silent clip inside the tap.
@@ -452,13 +610,66 @@ textarea[readonly] { min-height: 140px; }
     } catch (e) {}
   }
 
-  function speak(text, rate, tries, noVoice) {
+  // Some iPhones only start speaking after an utterance has been spoken inside a real tap, click or key press.
+  var speechUnlocked = false, unlockPending = false;
+  function unlockSpeech() {
+    if (speechUnlocked || !synth) return;
+    speechUnlocked = true;
+    try {
+      var uu = new SpeechSynthesisUtterance(' ');
+      uu.volume = 0; uu.rate = 2; uu.lang = 'en-US';
+      unlockPending = true;
+      uu.onend = uu.onerror = function () { unlockPending = false; };
+      synth.speak(uu);
+    } catch (e) { unlockPending = false; }
+  }
+  ['touchend', 'click', 'keydown'].forEach(function (t) {
+    document.addEventListener(t, unlockSpeech, { capture: true, passive: true });
+  });
+
+  var netAudio = null;
+  // Plays the word as an audio file from Google's online text-to-speech (needs internet). This is an unofficial service and may stop working.
+  function netSpeak(text, rate) {
+    var rr = rate || parseFloat($('speedSel').value) || 0.9;
+    try {
+      if (netAudio) netAudio.pause();
+      netAudio = new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=' + encodeURIComponent(text));
+      netAudio.playbackRate = rr <= 0.5 ? 0.7 : (rr < 0.9 ? 0.85 : 1);
+      netAudio.onplay = function () { setSpeaking(true); $('soundHint').hidden = true; };
+      netAudio.onended = function () { setSpeaking(false); };
+      netAudio.onerror = function () { setSpeaking(false); showSoundHint('network voice failed - check internet'); };
+      var pp = netAudio.play();
+      if (pp && pp.catch) pp.catch(function (e) { setSpeaking(false); showSoundHint('network voice: ' + (e && e.name)); });
+    } catch (e) { showSoundHint('network voice error'); }
+  }
+
+  var speechWatchTimer = null;
+  function speak(text, rate, tries, noVoice, retried) {
+    var rr = rate || parseFloat($('speedSel').value) || 0.9;
+    if (!tries && playClip(normEn(text), rr <= 0.5 ? 0.7 : (rr < 0.9 ? 0.85 : 1), function () { speak(text, rate, 1); })) {
+      clearTimeout(speechWarnTimer); clearTimeout(speechWatchTimer); $('soundHint').hidden = true;
+      if (synth) { try { synth.cancel(); } catch (e) {} }
+      return;
+    }
+    if ($('voiceSel').value === NET) {
+      clearTimeout(speechWarnTimer); clearTimeout(speechWatchTimer);
+      if (synth) { try { synth.cancel(); } catch (e) {} }
+      unlockAudio(); netSpeak(text, rate);
+      return;
+    }
     if (!synth) return;
     if (!tries) unlockAudio();
     tries = tries || 0;
     var u = new SpeechSynthesisUtterance(text);
     var v = noVoice ? null : currentVoice();
-    if (v) { u.voice = v; u.lang = v.lang.replace('_', '-'); } else { u.lang = 'en-US'; }
+    if (v) { u.voice = v; u.lang = v.lang.replace('_', '-'); }
+    else if (!voices.length) {
+      // No English voice is installed (for example only novelty voices): use the voice the device marks as default.
+      var all = [];
+      try { all = synth.getVoices(); } catch (e) {}
+      var fb = all.filter(function (x) { return x['default']; })[0] || all[0];
+      if (fb) { u.voice = fb; u.lang = fb.lang.replace('_', '-'); } else { u.lang = 'en-US'; }
+    } else { u.lang = 'en-US'; }
     u.rate = rate || parseFloat($('speedSel').value) || 0.9;
     var started = false, t0 = 0;
     u.onstart = function () { started = true; t0 = Date.now(); if (curUtter === u) setSpeaking(true); $('soundHint').hidden = true; };
@@ -483,12 +694,19 @@ textarea[readonly] { min-height: 140px; }
       showSoundHint('error ' + code + ', voices ' + voices.length);
     };
     curUtter = u;
-    clearTimeout(speechWarnTimer);
+    clearTimeout(speechWarnTimer); clearTimeout(speechWatchTimer);
     var go = function () { try { synth.resume(); } catch (e) {} try { synth.speak(u); } catch (e) {} };
     var busy = false;
-    try { busy = synth.speaking || synth.pending; } catch (e) {}
+    try { busy = (synth.speaking || synth.pending) && !unlockPending; } catch (e) {}
     // iPhone only plays speech that starts inside the tap itself, so speak at once when nothing is playing.
     if (busy) { try { synth.cancel(); } catch (e) {} setTimeout(go, 60); } else { go(); }
+    if (!retried) {
+      speechWatchTimer = setTimeout(function () {
+        if (started || curUtter !== u) return;
+        try { synth.cancel(); } catch (e) {}
+        setTimeout(function () { speak(text, rate, tries, noVoice, true); }, 120);
+      }, 1500);
+    }
     speechWarnTimer = setTimeout(function () {
       if (!started && curUtter === u) showSoundHint('no start, voices ' + voices.length + (v ? ', voice ' + v.name : ', default voice'));
     }, 2500);
@@ -722,7 +940,7 @@ textarea[readonly] { min-height: 140px; }
 
   /* ---------- screens ---------- */
   function show(name) {
-    ['setup', 'practice', 'results'].forEach(function (n) { $('v-' + n).hidden = n !== name; });
+    ['setup', 'record', 'practice', 'results'].forEach(function (n) { $('v-' + n).hidden = n !== name; });
     window.scrollTo(0, 0);
   }
 
@@ -739,6 +957,8 @@ textarea[readonly] { min-height: 140px; }
     }
     $('exampleNote').hidden = fromSite || text !== SAMPLE;
     $('startMeaning').disabled = $('startSpell').disabled = r.items.length === 0;
+    $('openRecord').disabled = r.items.length === 0;
+    updateRecSummary(r.items);
     return r.items;
   }
 
@@ -944,8 +1164,30 @@ textarea[readonly] { min-height: 140px; }
   $('again').addEventListener('click', function () { start(S.mode, refreshSetup()); });
   $('toSetup').addEventListener('click', function () { show('setup'); });
 
+  $('openRecord').addEventListener('click', function () {
+    RC.items = refreshSetup(); RC.i = 0;
+    if (!RC.items.length) return;
+    show('record'); recShow();
+  });
+  $('recBtn').addEventListener('click', recToggle);
+  $('recPlay').addEventListener('click', function () { playClip(normEn(RC.items[RC.i].en), 1); });
+  $('recPrev').addEventListener('click', function () { if (RC.i > 0) { RC.i--; recShow(); } });
+  $('recNext').addEventListener('click', function () { if (RC.i < RC.items.length - 1) { RC.i++; recShow(); } });
+  $('recBack').addEventListener('click', function () {
+    if (RC.recorder && RC.recorder.state === 'recording') { try { RC.recorder.stop(); } catch (e) {} }
+    try { player.pause(); } catch (e) {}
+    refreshSetup(); show('setup');
+  });
+  $('recDelAll').addEventListener('click', function () {
+    var b = $('recDelAll');
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'לוחצים שוב כדי למחוק את כל ההקלטות'; setTimeout(function () { b.dataset.sure = ''; b.textContent = 'מחיקת כל ההקלטות'; }, 4000); return; }
+    b.dataset.sure = ''; b.textContent = 'מחיקת כל ההקלטות';
+    clipClearAll(); recShow();
+  });
+
   refreshSetup();
   loadSiteList();
+  clipDBOpen(function () { clipLoadAll(function () { refreshSetup(); }); });
 })();
 </script>
 
